@@ -1,0 +1,63 @@
+{
+  "mode": "frozen",
+  "commit": "6757d7b6ea547088133c1ee5708bcd7cc43d29d0",
+  "offline_replay": false,
+  "received_at": "2026-12-28T19:14:12+00:00",
+  "files": [
+    {
+      "file": "target-hospital-admissions.csv",
+      "url": "https://raw.githubusercontent.com/cdcepi/FluSight-forecast-hub/6757d7b6ea547088133c1ee5708bcd7cc43d29d0/target-data/target-hospital-admissions.csv",
+      "received_at": "2026-12-28T19:14:12+00:00",
+      "from_cache": false,
+      "bytes": 634089,
+      "sha256": "93a90095966c8d8123abcb3202bc94724ab3b1a9494d11e63ca95a4368c74478",
+      "rows": 13515,
+      "columns": [
+        "date",
+        "location",
+        "location_name",
+        "admissions",
+        "weekly_rate"
+      ],
+      "first_week": "2022-02-05",
+      "last_week": "2026-12-19"
+    },
+    {
+      "file": "target-ed-visits-prop.csv",
+      "url": "https://raw.githubusercontent.com/cdcepi/FluSight-forecast-hub/6757d7b6ea547088133c1ee5708bcd7cc43d29d0/target-data/target-ed-visits-prop.csv",
+      "received_at": "2026-12-28T19:14:12+00:00",
+      "from_cache": false,
+      "bytes": 395412,
+      "sha256": "5fc9d1dc96845c8c3a880cb0439c12fc92a64d6d73aa54f28426a21c01b63bb0",
+      "rows": 11492,
+      "columns": [
+        "date",
+        "location_name",
+        "ed_share",
+        "location"
+      ],
+      "first_week": "2022-10-01",
+      "last_week": "2026-12-19"
+    },
+    {
+      "file": "time-series.parquet",
+      "url": "https://raw.githubusercontent.com/cdcepi/FluSight-forecast-hub/6757d7b6ea547088133c1ee5708bcd7cc43d29d0/target-data/time-series.parquet",
+      "received_at": "2026-12-28T19:14:12+00:00",
+      "from_cache": false,
+      "bytes": 4303566,
+      "sha256": "fef04878623e585dd971e2fc14f92af3c2bbe215b0e2b0a7d94c641b9d59d662",
+      "rows": 1403215,
+      "columns": [
+        "as_of",
+        "target",
+        "target_end_date",
+        "location",
+        "location_name",
+        "observation",
+        "weekly_rate"
+      ],
+      "first_week": "2022-02-05",
+      "last_week": "2026-12-19"
+    }
+  ]
+}

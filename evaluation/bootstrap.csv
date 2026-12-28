@@ -1,0 +1,3 @@
+model,against,difference,low,high,dates,draws,block_length
+gru,persistence,24.75934809326081,-34.609608556790526,93.80675603298845,26,2000,"{'A': 4, 'B': 4}"
+trees,persistence,19.75642881790248,-38.76380384713342,80.63373722334813,26,2000,"{'A': 4, 'B': 4}"

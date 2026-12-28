@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ForecastLedger, live record</title><style>__STYLE__
+a{color:var(--ink);text-decoration-color:var(--accent);text-underline-offset:3px}</style></head><body>
+<header><div class="top"><h1>ForecastLedger</h1><p class="muted" id="stamp"></p></div><p class="flag" id="flag" hidden>Rehearsal on past releases. This is not a live record.</p></header>
+<div role="tablist" aria-label="Views" id="tabs"></div>
+<main>
+<section id="week" data-title="Newest forecast">
+  <div id="none" class="empty" hidden></div>
+  <div id="some"><div class="controls"><div><label for="place">Jurisdiction</label><select id="place"></select></div></div>
+  <div class="split"><div><h2 id="w-title"></h2><p class="big" id="w-big"></p><p class="muted" id="w-range"></p><p id="w-held"></p><ul class="key" id="w-key"></ul><div class="chart" id="w-chart"></div>
+  <div class="scroll"><table id="w-table"></table></div></div><dl class="facts" id="w-facts"></dl></div>
+  <h3 id="t-title"></h3><p class="muted">Each coloured thread is one issued forecast. White circles are the outcomes used for scoring, published at least four weeks after the target week.</p><div class="chart" id="t-chart"></div></div>
+</section>
+<section id="track" data-title="Track record">
+  <h2 id="r-title"></h2><p id="r-text"></p><ul class="key" id="r-key"></ul><div class="chart" id="r-chart"></div>
+  <h3>Forecast dates</h3><div class="scroll"><table id="r-dates"></table></div>
+  <h3>Methods on scored forecasts</h3><p class="muted">Candidates are recorded beside the issued method and were never chosen for it.</p><div class="scroll"><table id="r-methods"></table></div>
+</section>
+<section id="log" data-title="Log">
+  <h2>What the weekly job recorded</h2><p>Every line is written once. The files behind it are in the <code>records</code> folder of the repository.</p><div class="scroll"><table id="l-table"></table></div>
+  <h3>Receipts</h3><div class="scroll"><table id="l-receipts"></table></div>
+</section>
+</main>
+<p class="muted">Independent research on public CDC data. Not affiliated with the CDC and not medical advice. The tests on past seasons are in the <a href="replay.html">replay report</a>.</p>
+<script type="application/json" id="data">__DATA__</script><script>__CHART__
+__SCRIPT__</script></body></html>

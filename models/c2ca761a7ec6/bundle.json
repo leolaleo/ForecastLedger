@@ -1,0 +1,13 @@
+{
+  "name": "final",
+  "fit_before": "2026-12-23",
+  "fit_rows": 13052,
+  "selected": "gru",
+  "challenger": "trees",
+  "tree_trial": "depth3",
+  "gru_epochs": {
+    "17": 14,
+    "29": 16,
+    "43": 28
+  }
+}

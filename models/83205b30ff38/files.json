@@ -1,0 +1,14 @@
+{
+  "baselines.json": "715b7b1de43b5a5f8e05f16e1bbe2070886a1c90cbad6ebd70d7b302625b28ba",
+  "bundle.json": "20b3929a4bbf5a02ad0cc491f63eb41c9a942e5363b93c3d6c2f077768fa0c7a",
+  "gru_seed_17.pt": "1413ed63b0175234d593b03b0c96f042250b01c61647e14b582c8f5f00ed2362",
+  "gru_seed_29.pt": "4cf01f32bbd0c8651d6a74906d6fe10a8fb4ba95b178f6ec46763b6becf2f7dd",
+  "gru_seed_43.pt": "e0e07e29e6aa20f90a9c360f35065c586a503dafc5f19e2aed4de09364894eaa",
+  "gru_settings.json": "97bc2a7373981dd1fa513d7c7f03793b4e212b46755dec6ae4480ff4617b7a3b",
+  "transforms.json": "66c78fb4adf30d3e039abc7eee17dd4cc786ae9632119e1b7d83baa26fa777e5",
+  "trees_q025.ubj": "aacb220dacf23afae265e8161afa1c418f79137ff759f0ceefb518c662f575e6",
+  "trees_q250.ubj": "3ecb2d47aa9da2cd56ba935189b84ebf716d7b78d2b8cbfebea238a6cadb059d",
+  "trees_q500.ubj": "18c839ed1a284e07c3e863e396a4ffac8db60b36a55edc4d48f4e259c0d03ed0",
+  "trees_q750.ubj": "3542575deabceff5d182f02b171a8b20d08133d773d72ce14105fdcaab7dfe37",
+  "trees_q975.ubj": "7e75d96a290fae2c294d7a9bbb69ab8a8022622f6b065d12c9c3d3096fff91d6"
+}

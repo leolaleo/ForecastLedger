@@ -1,0 +1,10 @@
+{
+  "version": "8492d9758e00",
+  "at": "2026-12-28T19:17:08+00:00",
+  "purpose": "evaluation bundle, for rehearsals only",
+  "run": "full-6757d7b-49c839-e7ea900e",
+  "files": {
+    "candidates/8492d9758e00.json": "d7206ff6bb86270214fdd0a29a33d8eb8762aaa5441ff0ea18b6156766f99f3e",
+    "scores/8492d9758e00.json": "705c16f4a2a065704666a9e668df5647c4fc7308ef3e1927e341bfcae997cc85"
+  }
+}

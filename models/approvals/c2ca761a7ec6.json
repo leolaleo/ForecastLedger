@@ -1,0 +1,18 @@
+{
+  "version": "c2ca761a7ec6",
+  "at": "2026-12-28T19:17:08+00:00",
+  "run": "full-6757d7b-49c839-e7ea900e",
+  "zip_sha256": "089ef813bd48b0219be0e5be53f8accaeef3322ba0e30920fbdc59b798054f89",
+  "source_commit": "6757d7b6ea547088133c1ee5708bcd7cc43d29d0",
+  "checks": {
+    "passed": 33,
+    "failed": 0,
+    "not applicable": 0
+  },
+  "forecasts_repeated": 1092,
+  "files": {
+    "candidates/c2ca761a7ec6.json": "baafdf2331b9117ba392df1b4bf384ed82ac9d5e84c23a79e0f8ed53cd0d34e8",
+    "scores/c2ca761a7ec6.json": "705c16f4a2a065704666a9e668df5647c4fc7308ef3e1927e341bfcae997cc85",
+    "reports/c2ca761a7ec6.html": "a66f461d8d0be79403c4c3e82c570c34419539db3b9a14cd1952d0d5abd57fa0"
+  }
+}

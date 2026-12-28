@@ -1,0 +1,95 @@
+name: Weekly forecast
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: weekly-forecast
+  cancel-in-progress: false
+
+jobs:
+  forecast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    outputs:
+      attention: ${{ steps.save.outputs.attention }}
+      status: ${{ steps.save.outputs.status }}
+    env:
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Check the model and the record
+        run: python -m forecastledger verify
+      - name: Forecast, settle and monitor
+        run: python -m forecastledger run --summary "$RUNNER_TEMP/summary.json"
+      - name: Save the record
+        id: save
+        run: |
+          python -m forecastledger guard
+          git add records docs
+          if git diff --cached --quiet; then
+            echo "Nothing new"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Weekly record $(date -u +%F)"
+            git push
+          fi
+          echo "status=$(sha256sum < docs/status.json | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          python - "$RUNNER_TEMP/summary.json" >> "$GITHUB_OUTPUT" <<'PY'
+          import json, sys
+          run = json.load(open(sys.argv[1]))
+          notes = [f"missed {day}: {why}" for day, why in run["missed"].items()] + [f"quality warning for the window ending {day}" for day in run["warnings"]]
+          if run["status"] == "rejected":
+              notes.append("a different forecast was refused")
+          print("attention=" + "; ".join(notes))
+          PY
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: docs
+
+  # A push made by a workflow does not start a Pages build, so the page is deployed here, from the files that were just saved.
+  publish:
+    needs: forecast
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
+      - name: Check that the public page is the one just saved
+        env:
+          PAGE: ${{ steps.deployment.outputs.page_url }}
+          SAVED: ${{ needs.forecast.outputs.status }}
+        run: |
+          for try in $(seq 1 20); do
+            if curl -fsS "${PAGE}status.json?try=$try" -o served.json && [ "$(sha256sum < served.json | cut -d' ' -f1)" = "$SAVED" ]; then cat served.json; exit 0; fi
+            sleep 15
+          done
+          echo "The public page does not show the saved record"; exit 1
+
+  # Fails on purpose, after everything is saved, so that GitHub sends an email.
+  attention:
+    needs: forecast
+    if: needs.forecast.outputs.attention != ''
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - env:
+          NOTE: ${{ needs.forecast.outputs.attention }}
+        run: echo "$NOTE"; exit 1

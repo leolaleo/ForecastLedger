@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="415" viewBox="0 0 1040 415" font-family="Arial, sans-serif">
+<title>Flu admissions in 52 jurisdictions, forecast on January 7, 2026</title>
+<rect width="1040" height="415" fill="#102932" rx="16"/>
+<g fill="#a2c4c9" font-size="15" letter-spacing="2">
+<text x="48" y="45">FORECASTLEDGER   /   07 JAN 2026</text>
+<text x="992" y="45" text-anchor="end">52 LOCATIONS</text></g>
+<text x="48" y="94" font-size="34" fill="#fbf7ec" font-weight="bold">The model expected another climb.</text>
+<g stroke="#335059" stroke-dasharray="3 5"><path d="M100 145H920M100 239H920M100 333H920"/></g>
+<g font-size="18" font-weight="bold">
+<g stroke="#ffaf73" stroke-width="4" fill="#ffaf73"><path d="M144 204L440 176L736 146" fill="none"/><circle cx="144" cy="204" r="6"/><circle cx="440" cy="176" r="6"/><circle cx="736" cy="146" r="6"/></g>
+<g fill="#ffb681"><text x="111" y="187">54,764</text><text x="407" y="159">63,998</text><text x="703" y="129">74,719</text><text x="797" y="152">GRU forecast</text></g>
+<path stroke="#d3dae0" stroke-width="2" stroke-dasharray="8 6" d="M144 248H736"/>
+<g fill="#d3dae0"><text x="111" y="239">39,066</text><text x="797" y="254">No change</text></g>
+<g stroke="#61dfc3" stroke-width="4" fill="#61dfc3"><path d="M144 303L440 311L736 314" fill="none"/><circle cx="144" cy="303" r="6"/><circle cx="440" cy="311" r="6"/><circle cx="736" cy="314" r="6"/></g>
+<g fill="#76e8cd"><text x="111" y="331">19,567</text><text x="407" y="339">16,633</text><text x="703" y="342">15,572</text><text x="797" y="320">Recorded</text></g></g>
+<g fill="#c6d9da" font-size="17" text-anchor="middle"><text x="144" y="382">Jan 17</text><text x="440" y="382">Jan 24</text><text x="736" y="382">Jan 31</text><text x="870" y="382">Week ending</text></g></svg>

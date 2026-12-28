@@ -1,0 +1,7 @@
+{
+  "n_locations": 52,
+  "context_size": 8,
+  "hidden": 32,
+  "embedding": 4,
+  "dropout": 0.1
+}
