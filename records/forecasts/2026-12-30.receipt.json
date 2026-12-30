@@ -1,0 +1,25 @@
+{
+  "origin": "2026-12-30",
+  "issued_at": "2026-12-30T23:09:21+00:00",
+  "run_id": "weekly-2026-12-30-c2ca761a7ec6",
+  "champion": "gru",
+  "model_version": "c2ca761a7ec6",
+  "fitted_before": "2026-12-23",
+  "omitted": [],
+  "study_manifest": "0ddefb49f76dd790f3c80424202a0d3ea21ae3f92520e4bb8ac8e07c39d13930",
+  "study_rows": 156,
+  "source_commit": "2b99338511437a0808e6084a2d12cf22a2ebbbaa",
+  "url": "https://raw.githubusercontent.com/cdcepi/FluSight-forecast-hub/2b99338511437a0808e6084a2d12cf22a2ebbbaa/target-data/time-series.parquet",
+  "received_at": "2026-12-30T23:09:19+00:00",
+  "sha256": "1e3dc3bbafb641c8a13993e108e2eb8acb32d1e7cb68e17e6711432823e6acbe",
+  "libraries": {
+    "torch": "2.16.0+cpu",
+    "xgboost": "3.1.2",
+    "pandas": "2.2.2"
+  },
+  "rows": 1092,
+  "files": {
+    "inputs/2026-12-30.csv": "c08c1845b6947a6a447f5b2cacb06297eca9b7fc65a564c010e4b9ea4c2b5b70",
+    "forecasts/2026-12-30.csv": "753f93c009b70f081cf1d63a85f4e32b1f376d022b40fc4dddce531e9c23f914"
+  }
+}
