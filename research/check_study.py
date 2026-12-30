@@ -1,6 +1,7 @@
 """Rebuild the autumn predictions and check the tables using interval widths and misses."""
 
 from pathlib import Path
+import hashlib
 import json
 import tempfile
 import numpy as np
@@ -9,7 +10,7 @@ import more_history
 import page_data
 import teams
 import torch
-from flstudy.data import KEY, Q, c, prepare
+from flstudy.data import EXTRA, KEY, Q, c, prepare
 from flstudy.verify import manifest, require
 from later import CUT, project, evaluate_later
 
@@ -124,6 +125,33 @@ def groups():
         print(period, len(other), "entries, scores and positions agree")
 
 
+def replay_hashes(panel, frame):
+    """Check native fingerprints, then reproduce the release's integer-count logs.
+
+    NumPy's log1p can differ by one bit across CPU implementations. The release
+    used values matching log(count + 1). Only the digest uses this representation.
+    """
+    result = frame.copy()
+    for origin, group in frame.groupby("origin"):
+        dates = pd.date_range(end=group.anchor.iloc[0], periods=4, freq="7D")
+        raw = c.counts_on(panel.snapshot(origin), panel.weeks, dates)
+        shared = c.digest_of([panel.locations, hashlib.sha256(raw.tobytes()).hexdigest()])
+
+        def fingerprints(values):
+            return [
+                c.digest_of([shared, tag, origin, h, EXTRA, row])
+                for tag, h, row in zip(group.input_hash, group.horizon, values.tolist())
+            ]
+
+        logs = group[c.LAGS].to_numpy()
+        require(fingerprints(logs) == group.v2_hash.tolist(), "Invalid replay fingerprint")
+        counts = np.rint(np.expm1(logs))
+        canonical = np.log(counts + 1.0)
+        np.testing.assert_array_max_ulp(logs, canonical, maxulp=1)
+        result.loc[group.index, "v2_hash"] = fingerprints(canonical)
+    return result
+
+
 def verify():
     import shutil
 
@@ -140,7 +168,7 @@ def verify():
         tmp = Path(name)
         shutil.copytree(NEW / "fits", tmp / "fits")
         shutil.copyfile(NEW / "settings.json", tmp / "settings.json")
-        project(tmp, panel, x, labels)
+        project(tmp, panel, replay_hashes(panel, x), labels)
         evaluate_later(tmp)
         for file in ["outcomes.parquet", "forecasts.parquet"]:
             pd.testing.assert_frame_equal(
