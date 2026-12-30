@@ -2,6 +2,11 @@ name: Weekly forecast
 
 on:
   workflow_dispatch:
+  # Thursday UTC falls on Wednesday evening in New York.
+  # The second run retries a late release without replacing an issued forecast.
+  schedule:
+    - cron: "17 0 * * 4"
+    - cron: "47 2 * * 4"
 
 permissions:
   contents: read
@@ -35,6 +40,7 @@ jobs:
       - name: Save the record
         id: save
         run: |
+          python -m forecastledger verify
           python -m forecastledger guard
           git add records docs
           if git diff --cached --quiet; then

@@ -1,4 +1,4 @@
-"""The public page: the report of the approved model, with the weekly record filled in.
+"""The public page: the finished study from site/data.json, with the weekly record filled in.
 
 It is drawn from saved files alone, so an unchanged record gives an unchanged page.
 """
@@ -8,10 +8,10 @@ from pathlib import Path
 
 import pandas as pd
 
-from .approval import beside, show_report
+from .approval import show_report
 from .core import QCOLS, read_ledger
+from .page_build import build_page
 
-SLOT = '<script type="application/json" id="live">null</script>'
 SHOWN_WEEKS = 26
 
 
@@ -34,7 +34,23 @@ def page_data(root, records, store):
     now = original.loc[original.origin.eq(day)]
     quantiles = lambda part: {place: [[r.target_end, [number(getattr(r, q)) for q in QCOLS]] for r in rows.sort_values("horizon").itertuples()] for place, rows in part.groupby("location")}
     data["newest"] = {"origin": day, "weeks": list(counts.index), "counts": {c: [number(v, 0) for v in counts[c]] for c in counts}, "champion": quantiles(now.loc[now.is_champion.eq(1)]), "base": quantiles(now.loc[now.model.eq("persistence")])}
+    study = view[view.arm.eq("shadow")]
+    data["newest"]["study"] = quantiles(study.loc[study.origin.eq(day)])
     issued = original.loc[original.is_champion.eq(1)]
+    # Earlier dates can have just the approved model. Pair by forecast key before scoring.
+    keys = ["origin", "location", "horizon", "target_end"]
+    common = study.loc[study.status.eq("scored"), keys]
+    data["paired"] = []
+    if not common.empty:
+        for label, rows in [("Approved", issued), ("Recent history", study),
+                            ("No change", original.loc[original.model.eq("persistence")])]:
+            part = common.merge(rows.loc[rows.status.eq("scored")], on=keys, validate="one_to_one")
+            if len(part) != len(common):
+                raise ValueError("Incomplete outcomes in the paired weekly comparison")
+            data["paired"].append([label, number(part.wis.mean(), 2),
+                                   number((part.y - part.q500).abs().mean(), 2),
+                                   len(part), int(part.origin.nunique())])
+
     kind = "rehearsal" if data["rehearsal"] else "prospective"
     data["history"] = [[kind, r.status, r.origin, r.target_end, r.location, *(float(getattr(r, q)) for q in QCOLS), number(r.y, 0), number(r.wis, 9)]
                        for r in issued.sort_values(["origin", "location", "horizon"], ascending=[False, True, True]).itertuples()]
@@ -54,19 +70,8 @@ def page_data(root, records, store):
     return data
 
 
-def report_of(models):
-    """The approved model's report. An evaluation bundle, as used in rehearsals, has none and borrows the newest one on the shelf."""
-    models = Path(models)
-    own = beside(models, json.loads((models / "approved.json").read_text())["current"])["report"]
-    text = (own if own.exists() else sorted((models / "reports").glob("*.html"))[-1]).read_text(encoding="utf8")
-    if text.count(SLOT) != 1:
-        raise ValueError("This report has no place for the weekly record. Approve a run made with the current notebook")
-    return text
-
-
 def write_page(root, records, store):
-    data = json.dumps(page_data(root, records, store), separators=(",", ":"), allow_nan=False).replace("<", "\\u003c")
-    page = report_of(Path(root) / "models").replace(SLOT, SLOT.replace("null", data))
+    page = build_page(page_data(root, records, store))
     target = Path(root) / "docs" / "index.html"
     target.parent.mkdir(exist_ok=True)
     target.write_text(page, encoding="utf8", newline="\n")
@@ -75,3 +80,4 @@ def write_page(root, records, store):
     status = {"newest_forecast": receipts[-1]["origin"] if receipts else None, "issued_at": receipts[-1]["issued_at"] if receipts else None,
               "log_lines": len(records.lines()), "page_sha256": hashlib.sha256(page.encode()).hexdigest()}
     (target.parent / "status.json").write_text(json.dumps(status, indent=2) + "\n", encoding="utf8", newline="\n")      # lets the deployment check what is being served
+

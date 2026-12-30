@@ -1,89 +1,124 @@
-# ForecastLedger · v1.0.0
+# ForecastLedger · v2.0.0
 
-**A neural network beat a no-change forecast on 19 of 26 dates. How did it still lose the season?**
+[**Open dashboard**](https://leolaleo.github.io/ForecastLedger/) · [**Watch the 42-second demo**](https://leolaleo.github.io/ForecastLedger/demo.html) · [**Download offline HTML**](https://github.com/leolaleo/ForecastLedger/raw/refs/heads/main/ForecastLedger.html) · [Video file](docs/demo.mp4)
 
-I built ForecastLedger to predict weekly flu admissions across the 50 US states, Washington DC and Puerto Rico. The hardest forecast to explain came on January 7, 2026. For the week ending January 24, the model predicted a rise in every location. Admissions fell in 49. Simply repeating the latest count came closer in **all 52**.
+**Can a model tell when a flu wave has turned?**
 
-![January 7 replay. The GRU forecast rose from 54,764 to 74,719 while admissions fell from 19,567 to 15,572. The no-change forecast stayed at 39,066.](docs/january.svg)
+In a replay of January 7, 2026, my first model projected 63,998 flu hospital admissions for the week ending January 24. The recorded total across 52 places was 16,633. Every one of the 32 research entries with forecasts for all 52 places overshot that week. Only one was higher than mine.
 
-*Each point sums 52 local medians or recorded counts. The three targets share one forecast date. These are retrospective forecasts reconstructed from dated releases.*
+I wanted to know which parts of the model I could trust the following winter. I rebuilt each Wednesday from archived CDC releases, tested alternative inputs and compared the forecasts with submissions to FluSight. Blending two models reduced the average error score by 5.4% to 7.9% across three periods. On January 24 it made an already large miss worse.
 
-[Download the interactive dashboard](https://github.com/leolaleo/ForecastLedger/raw/refs/heads/main/docs/index.html) · [Training notebook](ForecastLedger.ipynb) · [Saved scores](evaluation/overall.csv) · [Weekly job](docs/operations.md)
+[Study notebook](ForecastLedger_Study.ipynb) · [Decision memo](research/DECISION.md) · [Verification](research/CHECKS.md)
 
-## Replay the miss
+[![Compare the predicted direction with the change hospitals recorded in each state](media/january-map.png)](https://leolaleo.github.io/ForecastLedger/demo.html)
 
-Save the HTML file and open it locally in a browser. In **Explore predictions**, select January 7 and the second horizon. Look at New York before revealing the outcome. Then open **Where it failed** to see whether the same pattern holds elsewhere.
+*January 24, 2026. Pink marks an increase and blue marks a decline. The revised model expected a rise in 42 places. Admissions rose in three.*
 
 <details>
-<summary>Dashboard preview</summary>
+<summary>Preview the model comparison</summary>
 
-![ForecastLedger overview with the winter forecast history](docs/preview.png)
+![Scores for the revised model, the blend and the CDC ensemble](docs/preview.png)
 
 </details>
 
-## What the season cost
+## What helped
 
-I used the previous season to select the GRU and kept it as the primary model. The replay covers 26 Wednesdays from November 12, 2025 through May 13, 2026. Each method made 4,056 predictions across 52 locations and three targets, ending 10, 17 and 24 days after each Wednesday.
+I removed the calendar and last year's counts from the network. I also tried an older winter of training data. Both changes helped in the winter of 2025 to 2026. Both hurt the earlier winter. That led to a third experiment.
 
-| Method | Mean absolute error | Weighted interval score | 95% interval coverage |
+The network reads 12 weeks of local counts. A forest of randomized trees looks for similar trajectories across past weeks and places. The blend averages their five corresponding quantiles, giving each method half the weight.
+
+| FluSight comparison | Issue dates | Forecasts per method | No change | Revised model | 50/50 blend | CDC ensemble |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Winter 2024 to 2025 | 20 | 3,016 | 187.87 | 117.38 | 111.04 | **108.18** |
+| Winter 2025 to 2026 | 25 | 3,900 | 100.74 | 74.29 | 69.44 | **67.26** |
+| Autumn 2026 | 6 | 780 | 54.63 | 36.44 | 33.55 | **27.47** |
+
+The weighted interval score (WIS) penalizes errors in the median, wide ranges and observations outside them. The no-change forecast carries the latest count forward and builds ranges from past errors. Lower is better. Each available location, date and lead carries equal weight. Each row has both CDC reference forecasts and an outcome from the first release 28 to 42 days after the target week. The blend improved on the revised model in all three periods. The CDC ensemble scored lower than both throughout. [All scores](research/phase/scores.csv)
+
+- **Point estimates.** Average misses fell from 173.2 to 171.1, 121.9 to 118.9 and 54.8 to 51.6 admissions. At 24 days the average miss increased in both winters.
+- **Calibration.** The blend's 95% range covered 84.7%, 91.1% and 99.6% of observations. It was too narrow in the first winter and unusually wide in autumn.
+- **Fragility.** The blend improved on the revised model in 40, 40 and 39 of 52 places. Removing one forecast date at a time preserved the score improvement. Removing four consecutive issue dates sometimes reversed it in both winters. [Sensitivity results](research/sensitivity/summary.csv)
+
+## Where it still failed
+
+I compared the rise and the decline at the same 17-day lead.
+
+| Forecast made | Week ending | First model | Revised model | 50/50 blend | Recorded |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Dec 17, 2025 | Jan 3, 2026 | 23,727 | 15,788 | 19,556 | 42,144 |
+| Jan 7, 2026 | Jan 24, 2026 | 63,998 | 43,451 | 54,606 | 16,633 |
+
+- **Rise.** The first model came closer. The revision increased the shortfall by about 7,939 admissions.
+- **Decline.** The revised model came closer than the first. The blend added 11,155 to an estimate that was already high. Carrying the latest count forward gave 39,066. The CDC ensemble projected 37,144.
+
+These totals add up local medians or counts for the 50 states, Washington DC and Puerto Rico. The sum of medians need not equal the median of a national forecast. The highest recorded total here was January 3. The [CDC's national report](https://www.cdc.gov/flu-forecasting/evaluation/2025-2026-report.html) places the national peak on December 27, 2025.
+
+The original inputs also performed well in the first winter. With equal training time measured in epochs, that network scored **98.71** on the first period in the table. Model selection gave four winter blocks equal weight. The [decision memo](research/DECISION.md) explains why the revised network was retained for parallel weekly evaluation.
+
+## How fair is the comparison?
+
+The research groups forecast in real time. I ran historical replays. Both winters informed the revised model. The autumn results were available before the blend experiment. No untouched period remains for the blend.
+
+Each head-to-head comparison uses the exact rows both sides forecast. An entry must cover at least 90% of that period's comparison rows. Several entries can come from the same group. CDC entries are references and excluded from the denominator.
+
+| Period | Eligible research entries | Revised model had lower error than | Blend had lower error than |
 | --- | ---: | ---: | ---: |
-| No change | **140.2** | **98.4** | 88.6% |
-| Boosted trees | 171.3 | 118.2 | 63.5% |
-| GRU ensemble | 180.3 | 123.2 | 69.4% |
-| Same week last year | 231.8 | 293.2 | 97.1% |
+| Winter 2024 to 2025 | 22 | 14 | 16 |
+| Winter 2025 to 2026 | 31 | 18 | 21 |
+| Autumn 2026 | 42 | 19 | 26 |
 
-Mean absolute error counts admissions missed per local prediction. Weighted interval score (WIS) also penalizes wide ranges and outcomes outside them. Lower is better for both. The 19 wins count dates with lower average WIS. The GRU had the closer median on 57.9% of individual predictions.
+**Why does another table say 18?** In autumn the revised model scored lower than 19 entries on shared rows. It ranked ahead of 18 by error relative to the CDC baseline. One entry, `NEU_ISI-FluBcast`, covered 724 of the 780 rows. On those rows the revised model scored 36.65 against 36.97. Using each model's own coverage, the respective baseline ratios were 0.6273 and 0.6245. Lower is better in both comparisons.
 
-| Forecast dates | GRU mean absolute error | No change | GRU 95% coverage |
-| --- | ---: | ---: | ---: |
-| November through January | 369.4 | 261.4 | 53.6% |
-| February through May | 41.6 | 51.3 | 81.0% |
+[Pair scores](research/phase/pairs.csv) · [Leave one date out](research/phase/head_to_head.csv) · [Earlier baseline ratios](research/teams/ranking.csv)
 
-The GRU missed by at least 1,000 admissions 174 times, including 43 misses of at least 2,000. Small wins in spring could never offset that winter.
+These are project comparisons. The [official CDC evaluation](https://www.cdc.gov/flu-forecasting/evaluation/2025-2026-report.html) uses different scoring and eligibility rules. In particular, I include Puerto Rico and report five quantiles on the scale of admission counts.
 
-- **61.1%** of total absolute error came from the five dates with the largest WIS losses to no change, December 31 through January 28.
-- **63.5%** came from the five largest absolute-error totals. Ranking that way puts December 10 in place of January 28.
-
-The [date-level scores](evaluation/by_forecast_date.csv) show how concentrated the losses were. Locations and horizons share information, so 4,056 rows do not give us 4,056 independent trials. The [block bootstrap](evaluation/bootstrap.csv) puts the GRU minus baseline WIS gap at +24.8 with bounds of −34.6 to +93.8. One winter leaves the ranking uncertain.
-
-## What the model knew
-
-The CDC revises admissions after the first report. Using the latest file for every historical forecast would give the model corrections it could never have seen. I rebuilt each input from the [archived releases](evaluation/source_manifest.json) and scored against the first available count 28 to 42 days after the target week. The archive records nominal release dates. It cannot establish the exact publication hour.
+## How the forecasts are made
 
 ```mermaid
 flowchart TD
-  A[Archived CDC release] --> B[12 weeks of counts, changes and missing flags]
-  A --> C[Location and seasonal context]
-  B --> D[GRU with 32 hidden units]
-  D --> E[Quantile head]
-  C --> E
-  E --> F[Average three seeded forecasts]
-  F --> G[Store five quantiles per target]
-  H[Later release with mature counts] --> I[Score each saved prediction]
-  G --> I
+    A[Archived Wednesday release] --> B[12 weeks of local counts]
+    B --> C[Revised GRU]
+    B --> D[Local and pooled changes]
+    E[Older training weeks] --> F[Quantile forest]
+    D --> F
+    C --> G[Average matching quantiles]
+    F --> G
+    G --> H[Match place, issue date and target week]
+    I[FluSight submissions] --> H
+    J[Outcome released 28 to 42 days later] --> H
+    H --> K[Score and inspect misses]
 ```
 
-Each [GRU](src/forecastledger/core.py) has 5,369 trainable parameters. A four-dimensional location embedding and eight context values join the final hidden state. The head predicts a median and positive steps out to the 25th, 75th, 2.5th and 97.5th percentiles. Training uses quantile loss. I average predictions in admission counts across seeds 17, 29 and 43. The two simple rules use historical errors to form their ranges.
+## Run it
 
-The replay uses separate fitted bundles for the two evaluation blocks. The later approved bundle is for future runs. The live ledger starts empty. The weekly workflow is manual in this release.
-
-## Check the numbers
-
-The [replay table](evaluation/replay.parquet) includes the four methods, three individual GRU seeds and matched outcomes. The audit recomputes WIS from quantile losses independently of the training code. No model download or training is required.
+1. **View the results.** Save [ForecastLedger.html](https://github.com/leolaleo/ForecastLedger/raw/refs/heads/main/ForecastLedger.html) from the repository root and open it locally. This file preserves the v2 release. The hosted dashboard uses [docs/index.html](docs/index.html). The six tabs work offline.
+2. **Train in Colab.** Upload [ForecastLedger_Study.ipynb](ForecastLedger_Study.ipynb) into a new runtime and choose **Runtime > Run all**. The notebook downloads public data, trains the models and exports the dashboard and results. Run time depends on the hardware and network. A local checkout can replay matching saved neural weights. Set `REUSE = False` and pick a new `RUN_NAME` for a fresh fit.
+3. **Verify locally.** Use Python 3.12. The repository includes the frozen inputs, weights and forecasts. The checks refit the forests and extended XGBoost models, then rebuild the headline comparisons directly from the dated input and archived forecasts.
 
 ```bash
-git clone https://github.com/leolaleo/ForecastLedger.git
-cd ForecastLedger
-python -m pip install numpy pandas pyarrow
-python evaluation/check.py
+python -m pip install -r requirements-dev.txt
+export PYTHONPATH=src:research
+python -m forecastledger export-core --check
+python -m forecastledger verify
+python -m pytest -q tests research/tests
+python research/check_release.py
+python research/check_study.py
+python research/check_headlines.py
 ```
 
-For training, open [ForecastLedger.ipynb](ForecastLedger.ipynb) and use the full run for evaluation. Smoke mode exercises the pipeline on a smaller sample. The [operations guide](docs/operations.md) covers approval, rollback, ledger checks and the test suite. The [33 notebook checks](evaluation/test_results.csv) are separate from the repository tests.
+In Windows PowerShell use `$env:PYTHONPATH = "src;research"` in place of the export command. Four integration tests require the original full and smoke run archives. [Setup](docs/operations.md)
 
-## What I would change in v2
+## Weekly record
 
-The January forecasts look like a model carrying growth through a reversal. This replay cannot establish why. I would first test whether predicting a correction to the no-change forecast helps at turning points. Then I would compare 12, 26 and 52 weeks of history with the same data cutoffs.
+Starting December 30, 2026, [Weekly forecast](https://github.com/leolaleo/ForecastLedger/actions/workflows/weekly.yml) runs twice each Wednesday evening in New York. The second attempt covers a late CDC release. Each issue saves the original and revised forecasts separately with timestamped receipts. [Check the live record](https://leolaleo.github.io/ForecastLedger/#live). The experimental blend stays in the study. A missed issue cannot be backfilled as a live forecast.
 
-I already tried [wider intervals and an equal blend](evaluation/exploratory_candidates.csv) after seeing the outcomes. Their WIS values were 109.3 and 103.3. Neither beat 98.4. All 26 dates now count as exploratory for v2. The next comparison needs predictions saved before new outcomes arrive, with the model choice and scoring rules fixed in advance.
+[Weekly service](src/forecastledger) · [Original notebook](ForecastLedger.ipynb) · [Study files](research/README.md) · [Methods](research/METHODS.md) · [Experiment plan](research/PHASE_PLAN.md)
 
-[Abhirami Kathirvel](https://abhirami-kathirvel.netlify.app/) · [CDC FluSight data](https://github.com/cdcepi/FluSight-forecast-hub) · Independent retrospective study. Unsuitable for staffing or clinical decisions.
+[Original v1 release](https://github.com/leolaleo/ForecastLedger/releases/tag/v1.0.0) · [Full study](research/README.md) · [Abhirami Kathirvel](https://abhirami-kathirvel.netlify.app/)
+
+## Data and credit
+
+[CDC FluSight archive](https://github.com/cdcepi/FluSight-forecast-hub/tree/6757d7b6ea547088133c1ee5708bcd7cc43d29d0) · [Forecast authors and licenses](research/teams/ATTRIBUTION.md) · Barlow typeface under the SIL Open Font License.
+
+Independent forecasting research. The estimates have not been validated for clinical or staffing decisions.

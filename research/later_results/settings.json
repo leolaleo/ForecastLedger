@@ -1,0 +1,217 @@
+{
+  "mode": "full",
+  "blocks": {
+    "E": [
+      "2026-09-30",
+      "2026-12-16"
+    ]
+  },
+  "variants": [
+    "C0",
+    "C1",
+    "C2",
+    "C3",
+    "T1",
+    "T2",
+    "T3",
+    "L1",
+    "L2"
+  ],
+  "sources": {
+    "time-series.parquet": [
+      "https://raw.githubusercontent.com/cdcepi/FluSight-forecast-hub/6757d7b6ea547088133c1ee5708bcd7cc43d29d0/target-data/time-series.parquet",
+      "fef04878623e585dd971e2fc14f92af3c2bbe215b0e2b0a7d94c641b9d59d662"
+    ],
+    "replay.parquet": [
+      "https://raw.githubusercontent.com/leolaleo/ForecastLedger/5324fb7c61b24e1dc74e2913a768d1289513dff7/evaluation/replay.parquet",
+      "d20259b64b89f2c55b0bc3e89bb29de8104235a305253707a3beb6f4520cda38"
+    ]
+  },
+  "epochs": 20,
+  "seeds": [
+    17,
+    29,
+    43
+  ],
+  "batch": 128,
+  "lr": 0.001,
+  "decay": 0.0001,
+  "clip": 1.0,
+  "rules": {
+    "trigger": 0.6,
+    "weight": 0.25,
+    "min_dates": 12,
+    "min_rows": 300,
+    "max_rising_loss": 1.05,
+    "near_tie": 1.01,
+    "min_rising_dates": 3
+  },
+  "device": "cpu",
+  "python": "3.12.16",
+  "pyarrow": "18.1.0",
+  "sklearn": "1.8.0",
+  "torch": "2.16.0+cpu",
+  "pandas": "2.2.2",
+  "numpy": "2.0.2",
+  "xgboost": "3.1.2",
+  "code": {
+    "core.py": "a49894d245ad108b00bf74a737f92a572dd76a85dca7e3771807dda5f39fbe96",
+    "data.py": "2cd46a1ac73fe27f4a1ffdb315a511f0105bd40158f7f45841acd7341cdd3c04",
+    "fit.py": "7d9d98d79b043d8d06350c04ecca896f1891e183ad7b6a5c68a2b5238472a73a"
+  },
+  "experiment": "later-1",
+  "recipes": [
+    [
+      "C0",
+      17,
+      20
+    ],
+    [
+      "C0",
+      29,
+      20
+    ],
+    [
+      "C0",
+      43,
+      20
+    ],
+    [
+      "C1",
+      17,
+      20
+    ],
+    [
+      "C1",
+      29,
+      20
+    ],
+    [
+      "C1",
+      43,
+      20
+    ],
+    [
+      "C2",
+      17,
+      20
+    ],
+    [
+      "C2",
+      29,
+      20
+    ],
+    [
+      "C2",
+      43,
+      20
+    ],
+    [
+      "C3",
+      17,
+      20
+    ],
+    [
+      "C3",
+      29,
+      20
+    ],
+    [
+      "C3",
+      43,
+      20
+    ],
+    [
+      "T1",
+      17,
+      20
+    ],
+    [
+      "T1",
+      29,
+      20
+    ],
+    [
+      "T1",
+      43,
+      20
+    ],
+    [
+      "T2",
+      17,
+      20
+    ],
+    [
+      "T2",
+      29,
+      20
+    ],
+    [
+      "T2",
+      43,
+      20
+    ],
+    [
+      "T3",
+      17,
+      20
+    ],
+    [
+      "T3",
+      29,
+      20
+    ],
+    [
+      "T3",
+      43,
+      20
+    ],
+    [
+      "L1",
+      17,
+      20
+    ],
+    [
+      "L1",
+      29,
+      20
+    ],
+    [
+      "L1",
+      43,
+      20
+    ],
+    [
+      "L2",
+      17,
+      20
+    ],
+    [
+      "L2",
+      29,
+      20
+    ],
+    [
+      "L2",
+      43,
+      20
+    ],
+    [
+      "v1_refit",
+      17,
+      14
+    ],
+    [
+      "v1_refit",
+      29,
+      16
+    ],
+    [
+      "v1_refit",
+      43,
+      28
+    ]
+  ],
+  "train": 12272,
+  "last_label": "2026-07-08"
+}

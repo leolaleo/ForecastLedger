@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ForecastLedger | The winter turn</title>
+<style>
+:root{color-scheme:dark;--bg:#101114;--line:#34363c;--soft:#b4b5bc;--v1:#fc8169;--v2:#64dac5;--nc:#b39de3}
+*{box-sizing:border-box}body{background:var(--bg);color:#f6f4f1;margin:auto;max-width:1320px;padding:0 4vw 40px;font:15px/1.5 system-ui,Arial,sans-serif;font-variant-numeric:tabular-nums}
+header, .row,.keys,nav,.actions{display:flex;align-items:center;flex-wrap:wrap;gap:15px}.row,header{justify-content:space-between}header{padding:19px 0;border-bottom:1px solid var(--line)}header strong{font-size:20px;letter-spacing:-.8px}.tag,small,th,label{font:12px/1.5 ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase}.tag{color:var(--v2)}
+a{color:inherit;text-decoration:none}nav a:hover,a:focus{color:white;text-decoration:underline}
+nav,.soft,small,th,label,footer,p{color:var(--soft)}
+h1{font:clamp(37px,4.9vw,74px)/1.05 Georgia,serif;letter-spacing:-.045em;margin:29px 0 12px}h1 em{color:var(--v2)}p{max-width:740px;margin:8px 0 16px}h2{font-size:24px;letter-spacing:-.03em;font-weight:550;margin:0 0 4px}h3{margin:0;font-size:18px;font-weight:550}
+section{margin-top:36px;border-top:1px solid var(--line);padding-top:25px}
+select,button{color:#fff;background:#1a1b20;border:1px solid #474951;padding:9px 12px;border-radius:4px;font:14px system-ui;cursor:pointer;max-width:100%}button:hover,select:focus,button:focus{border-color:var(--v2)}button.active{background:var(--v2);color:#0b1819}
+select{display:block;margin-top:5px}label{display:block}.keys{font-size:14px;margin:15px 0 4px;gap:18px}.keys b{display:inline-block;width:21px;margin-right:6px;vertical-align:middle;border-top:3px solid}
+.plot{width:100%;display:block;height:310px;touch-action:pan-y;cursor:crosshair;overflow:visible}
+.block{padding:18px 0;border-top:1px solid var(--line);margin-top:12px}.marks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:13px 0;gap:10px}.marks>div{border-left:2px solid;padding:2px 13px}.big{font:500 clamp(25px,3.1vw,42px)/1.3 system-ui;letter-spacing:-.055em}.note{margin:12px 0;color:#e7e6e2}
+table{border-collapse:collapse;width:100%;white-space:nowrap}td,th{text-align:right;padding:11px 12px;border-bottom:1px solid #292b32}td:first-child,th:first-child{text-align:left;padding-left:2px}tr.focus{color:var(--v2);background:#14201f}.scroll{overflow-x:auto}summary{cursor:pointer;padding:15px 0;font-weight:600}footer{margin-top:36px;padding-top:20px;border-top:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:25px}strong{color:white}.quiet{color:#b9bbbf;font-size:13px}.actions{gap:8px}
+@media(max-width:700px){.marks,.grid{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}.plot{height:240px}nav{display:none}body{font-size:14px}.keys{gap:9px;font-size:12px}.keys b{width:12px}h1{margin-top:21px}header{gap:7px}.actions{gap:6px}button,select{padding:8px}select{font-size:13px}section{margin-top:23px;padding-top:18px}small,label,th,.tag{font-size:11px}}
+</style></head>
+<body>
+<header><strong>ForecastLedger <span class="soft">/ 02</span></strong><nav><a href="#winter">Explore</a><a href="#results">Results</a><a href="#methods">Experiments</a></nav><span class="tag" id="status"></span></header>
+<main>
+<h1>When did flu hospital admissions <em>turn?</em></h1>
+<p id="lede"></p>
+<div id="winter" class="row">
+<div><h2>Forecast vs recorded admissions</h2><div class="quiet">The chart shows the hospital week ending Saturday. Use the controls below to choose a forecast Wednesday.</div></div>
+<div class="actions"><label>Location<select id="loc"><option value="all">All 52 locations</option></select></label>
+<label>Forecast horizon<select id="h"><option value="1">10 days ahead</option><option value="2" selected>17 days ahead</option><option value="3">24 days ahead</option></select></label></div>
+</div>
+<div class="keys" id="keys"></div>
+<svg id="chart" class="plot" role="img" aria-label="Weekly admissions by target Saturday"></svg>
+<div class="row"><div id="quick" class="actions"></div><div class="actions"><button id="prev" aria-label="Previous forecast date">&lt;</button><select id="date" aria-label="Forecast date"></select><button id="next" aria-label="Next forecast date">&gt;</button></div></div>
+<div class="block" aria-live="polite"><small id="period"></small><div id="readout" class="marks"></div><div id="insight" class="note"></div><div id="caution" class="quiet"></div></div>
+<section id="results"><div class="row"><h2>Which forecast came closer?</h2><small>Full replay / all places and horizons</small></div>
+<p>Each of 26 Wednesdays has 52 locations and three horizons. The 4,056 forecasts per method include repeated targets. Lower error and lower weighted interval score (WIS) are better.</p>
+<div class="scroll"><table><thead><tr><th>Method</th><th>Mean abs. error</th><th>WIS</th><th>Misses ≥ 1,000</th><th>95% covered</th><th>Mean width</th></tr></thead><tbody id="top"></tbody></table></div>
+<div class="grid block"><div><h3>How consistent was the difference?</h3><p id="wins"></p></div><div><h3>How much uncertainty remains?</h3><p id="coverage"></p></div></div>
+<details><summary>How to read these numbers</summary><p>Mean absolute error uses the local median and is measured in admissions. WIS uses five quantiles and penalizes both wide intervals and misses. No change carries the latest available weekly count forward. Its intervals use past errors. A date win compares mean WIS across all 156 forecasts for that Wednesday.</p>
+<p>The ranges around the WIS differences come from 2,000 paired resamples of consecutive groups of four forecast dates within each block. They describe this replay with fitted models fixed. The dates were also used in development, so they cannot confirm future performance.</p></details>
+</section>
+<section id="methods"><div class="row"><h2>Model comparison</h2><small>Four selection blocks / two replay blocks</small></div><p id="selection"></p>
+<div class="scroll"><table><thead><tr><th>Experiment</th><th>4 blocks WIS</th><th>Replay WIS</th><th>Replay error</th><th>95% covered</th></tr></thead><tbody id="board"></tbody></table></div>
+<details><summary>Data and selection rules</summary>
+<p>Each Wednesday uses the available CDC FluSight hospital admissions snapshot. Counts observed 28 to 42 days after the target Saturday supply the outcome. Only labels available before a training cutoff enter that fit. In the two earlier blocks, 104 forecasts have no qualifying outcome. All remain in the ledger.</p>
+<p>The four blocks span parts of two flu seasons. Each date has equal weight within its block, and each block has equal weight in selection. Eligible alternatives must match or improve C0 on average error, improve winter error in block A and stay within 5% of C0 on broadly rising dates. Within 1% of the best eligible WIS, fewer rules and fewer parameters take priority. The published model has forecasts for the two later blocks only.</p>
+</details>
+</section>
+</main><footer>Data from CDC FluSight archived releases. Historical research only. No forecast was issued or used for clinical decisions in this study.</footer>
+<script id="ledger" type="application/json">__DATA__</script>
+<script>
+'use strict';
+const D=JSON.parse(document.getElementById('ledger').textContent), $=id=>document.getElementById(id), m=D.decision.preview, full=D.decision.mode==='full', chosen=D.decision.challenger;
+const titles=['Recorded','Published v1',chosen?'v2 / '+m:'Preview / '+m,'No change'], colors=['#f5f4ef','#fc8169','#64dac5','#b39de3'];
+const names={v1:titles[1],persistence:titles[3],[m]:titles[2]}, score=k=>D.stats.find(r=>r.model===k);
+const fmt=x=>Math.round(x).toLocaleString('en-US'), pct=x=>(x*100).toFixed(1)+'%', dt=(s,long=false)=>new Date(s+'T12:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',year:long?'numeric':undefined,timeZone:'UTC'});
+const dates=[...new Set(D.rows.map(r=>r[0]))].sort(), focus=['2025-12-17','2025-12-31','2026-01-07','2026-01-14'];
+let idx=dates.indexOf(focus[2]), series=[], axis=[];
+$('status').textContent=full?'Historical replay / 2025 to 2026':'Smoke test only / no selection';
+$('lede').textContent=chosen?'In early January, the original model kept predicting a rise as admissions fell. Compare the revised forecast with what happened and see what it missed in December.':'This diagnostic run has no selected challenger. Results below describe a preview only.';
+Object.entries(D.places).sort((a,b)=>a[1].localeCompare(b[1])).forEach(([code,name])=>$('loc').add(new Option(name,code)));
+dates.forEach(d=>$('date').add(new Option(dt(d,true),d)));
+focus.forEach(d=>{let b=document.createElement('button');b.textContent=dt(d);b.onclick=()=>pick(dates.indexOf(d));$('quick').appendChild(b)});
+$('keys').innerHTML=titles.map((s,i)=>'<span><b style="border-color:'+colors[i]+';border-top-style:'+(i===3?'dashed':'solid')+'"></b>'+s+'</span>').join('');
+function update(){
+ series=dates.map(day=>{
+  const rows=D.rows.filter(r=>r[0]===day && r[2]===+$('h').value && ($('loc').value==='all'||r[1]===$('loc').value));
+  return {target:rows[0][3],vals:[4,5,6,7,8,9].map(k=>rows.reduce((a,r)=>a+r[k],0))};
+ });
+ pick(idx);
+}
+function pick(i){
+ idx=Math.max(0,Math.min(i,dates.length-1));$('date').value=dates[idx];
+ $('prev').disabled=!idx;$('next').disabled=idx===dates.length-1;
+ [...$('quick').children].forEach((el,k)=>el.className=dates[idx]===focus[k]?'active':'');
+ const {vals:v,target:t}=series[idx], all=$('loc').value==='all';
+ $('period').textContent='Forecast '+dt(dates[idx],true)+'  /  Week ending '+dt(t,true)+'  /  '+$('loc').selectedOptions[0].textContent;
+ $('readout').innerHTML=titles.map((s,i)=>'<div style="border-color:'+colors[i]+'"><small>'+s+'</small><div class="big" style="color:'+colors[i]+'">'+fmt(v[i])+'</div></div>').join('');
+ const gap=v[2]-v[0], win=Math.abs(v[1]-v[0])-Math.abs(gap);
+ $('insight').textContent=titles[2]+(Math.abs(gap)<.5?' matched the recorded count after rounding.':' was '+fmt(Math.abs(gap))+' admissions too '+(gap>0?'high.':'low.'))+' '+(Math.abs(win)<.5?'The absolute errors were similar.':'Its absolute error was '+fmt(Math.abs(win))+(win>0?' smaller':' larger')+' than v1\'s.');
+ $('caution').textContent=all?'The chart adds local medians across 52 locations. This sum is a diagnostic. It differs from a separately forecast US total. Select one place for its 95% range.':'Local 95% range for '+titles[2]+' is '+fmt(v[4])+' to '+fmt(v[5])+'. The outcome fell '+(v[0]>=v[4]&&v[0]<=v[5]?'inside.':'outside.');
+ draw();
+}
+function draw(){
+ const svg=$('chart'),w=svg.clientWidth,h=svg.clientHeight,L=w<560?41:57,R=w-18,B=h-37,T=22;
+ const peak=Math.max(...series.flatMap(r=>r.vals.slice(0,4))), raw=Math.max(1,peak/4), unit=10**Math.floor(Math.log10(raw)),step=Math.ceil(raw/unit)*unit;
+ const X=i=>L+(R-L)*i/(series.length-1),Y=v=>B-v/(4*step)*(B-T);
+ axis=dates.map((_,i)=>X(i));let html='';
+ for(let i=0;i<=4;i++){let v=i*step,y=Y(v);html+='<path stroke="#32343b" d="M'+L+' '+y+'H'+R+'"/><text fill="#b4b5bc" x="'+(L-7)+'" y="'+(y+4)+'" text-anchor="end" font-size="11">'+(v>=1000?v/1000+'k':v)+'</text>'}
+ dates.forEach((d,i)=>{if(i%(w<570?6:3)===0)html+='<text x="'+X(i)+'" y="'+(B+23)+'" fill="#b4b5bc" text-anchor="middle" font-size="11">'+dt(series[i].target)+'</text>'});
+ html+='<path stroke="#777980" stroke-dasharray="3 4" d="M'+X(idx)+' '+T+'V'+B+'"/>';
+ [3,1,2,0].forEach(k=>{html+='<polyline points="'+series.map((r,i)=>X(i)+','+Y(r.vals[k])).join(' ')+'" fill="none" stroke="'+colors[k]+'" stroke-width="'+(k===3?1.7:2.6)+'" stroke-linejoin="round" '+(k===3?'stroke-dasharray="5 4"':'')+'/><circle fill="'+colors[k]+'" stroke="#101114" stroke-width="2" r="5.5" cx="'+X(idx)+'" cy="'+Y(series[idx].vals[k])+'"/>'});
+ svg.innerHTML=html;
+}
+$('chart').onclick=e=>{let x=e.clientX-$('chart').getBoundingClientRect().left;pick(axis.reduce((a,b,i)=>Math.abs(b-x)<Math.abs(axis[a]-x)?i:a,0))};
+$('date').onchange=e=>pick(dates.indexOf(e.target.value));$('loc').onchange=update;$('h').onchange=update;$('prev').onclick=()=>pick(idx-1);$('next').onclick=()=>pick(idx+1);
+window.onresize=draw;update();
+const tr=(id,cells)=>'<tr class="'+(id===m?'focus':'')+'">'+cells.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
+$('top').innerHTML=[m,'v1','persistence'].map(k=>{let s=score(k);return tr(k,[names[k],s.MAE.toFixed(1),s.WIS.toFixed(2),s.over1000,pct(s.cover95),fmt(s.width95)])}).join('');
+$('wins').textContent=D.ci.map(b=>titles[2]+' beat '+names[b.reference]+' on '+b.dates_won+' of 26 dates. The 95% resampling interval for its WIS difference was '+b.low.toFixed(1)+' to '+b.high.toFixed(1)+'.').join(' ');
+$('coverage').textContent='The nominal 95% range covered '+pct(score(m).cover95)+' of outcomes. '+pct(score(m).below)+' fell below the range and '+pct(score(m).above)+' above it. The research target for future review is at least 90% coverage.';
+$('selection').textContent=chosen?'The four-block selection chose '+m+' ('+D.labels[m].toLowerCase()+'). The two later blocks reproduce the dates used to study v1. Their ranking can differ from the four-block result.':'The table shows diagnostic scores only. No candidate was frozen.';
+$('board').innerHTML=[...D.stats].sort((a,b)=>(a.four??Infinity)-(b.four??Infinity)).map(r=>tr(r.model,[r.model+' / '+D.labels[r.model],r.four===null?'n/a':r.four.toFixed(2),r.WIS.toFixed(2),r.MAE.toFixed(1),pct(r.cover95)])).join('');
+</script></body></html>
