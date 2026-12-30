@@ -22,6 +22,7 @@ jobs:
     permissions:
       contents: write
     outputs:
+      bundle: github-pages-${{ github.run_attempt }}
       attention: ${{ steps.save.outputs.attention }}
       status: ${{ steps.save.outputs.status }}
     env:
@@ -63,6 +64,7 @@ jobs:
       - uses: actions/upload-pages-artifact@v4
         with:
           path: docs
+          name: github-pages-${{ github.run_attempt }}
 
   # A push made by a workflow does not start a Pages build, so the page is deployed here, from the files that were just saved.
   publish:
@@ -70,14 +72,31 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
+      actions: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - name: Wait for Pages to see the upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT: ${{ needs.forecast.outputs.bundle }}
+        run: |
+          for attempt in {1..12}; do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" \
+              --jq '.artifacts[].name' | grep -Fxq "$ARTIFACT"; then
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::Pages artifact $ARTIFACT did not appear in the run listing"
+          exit 1
       - uses: actions/deploy-pages@v4
         id: deployment
+        with:
+          artifact_name: ${{ needs.forecast.outputs.bundle }}
       - name: Check that the public page is the one just saved
         env:
           PAGE: ${{ steps.deployment.outputs.page_url }}
