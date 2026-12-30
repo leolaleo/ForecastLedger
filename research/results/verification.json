@@ -1,0 +1,57 @@
+{
+  "scores": [
+    {
+      "table": "overall",
+      "groups": 15,
+      "max_difference": 5.684341886080802e-14
+    },
+    {
+      "table": "by_horizon",
+      "groups": 45,
+      "max_difference": 5.684341886080802e-14
+    },
+    {
+      "table": "by_block",
+      "groups": 58,
+      "max_difference": 5.684341886080802e-14
+    },
+    {
+      "table": "by_origin",
+      "groups": 670,
+      "max_difference": 2.2737367544323206e-13
+    },
+    {
+      "table": "by_seed",
+      "groups": 108,
+      "max_difference": 8.526512829121202e-14
+    },
+    {
+      "table": "by_regime",
+      "groups": 45,
+      "max_difference": 1.1368683772161603e-13
+    },
+    {
+      "table": "by_volume",
+      "groups": 30,
+      "max_difference": 5.684341886080802e-14
+    },
+    {
+      "table": "by_location",
+      "groups": 780,
+      "max_difference": 4.547473508864641e-13
+    },
+    {
+      "table": "by_month",
+      "groups": 105,
+      "max_difference": 8.526512829121202e-14
+    }
+  ],
+  "fits": 108,
+  "epochs": 2160,
+  "requests": 7176,
+  "scored_per_variant": 7072,
+  "rows": 298272,
+  "unscored_per_variant": 104,
+  "viewer_rows": 4056,
+  "rehearsal_rows": 156
+}

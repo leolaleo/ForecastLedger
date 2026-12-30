@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ForecastLedger: flu hospital forecasts, scored beside the CDC's forecasting groups</title>
+<meta name="description" content="A neural network that forecasts flu hospital admissions, scored on the same dates and places as the research groups that forecast for the CDC.">
+<style>/*STYLE*/</style>
+</head>
+<body>
+<header>
+  <a class="mark" href="#start">Forecast<b>Ledger</b></a>
+  <nav aria-label="Pages">
+    <a href="#start">Overview</a>
+    <a href="#teams">Against the groups</a>
+    <a href="#map">By state</a>
+    <a href="#wrong">What went wrong</a>
+    <a href="#built">How it works</a>
+    <a href="#live">Live record</a>
+  </nav>
+</header>
+<main>
+
+<section id="page-start">
+  <p class="eyebrow">US flu admissions / Historical replay</p>
+  <h1>When flu admissions fell,<br>the model expected a surge.</h1>
+  <p class="lede">I tested whether combining a neural network with similar weeks from past winters could improve forecasts of hospital admissions. The average improved. The January miss got worse.</p>
+  <div class="trial">
+    <div class="controls">
+      <div class="switch" id="trial-period" role="group" aria-label="Study period"></div>
+      <label>Forecast for <select id="trial-lead"><option value="0">All three weeks</option><option value="1">10 days ahead</option><option value="2">17 days ahead</option><option value="3">24 days ahead</option></select></label>
+    </div>
+    <div class="columns">
+      <div>
+        <h3>Forecast error <span class="unit">Lower is better</span></h3>
+        <div id="trial-bars"></div>
+      </div>
+      <div>
+        <h3>What changed?</h3>
+        <p id="trial-copy" aria-live="polite"></p>
+        <p class="note" id="trial-size"></p>
+      </div>
+    </div>
+    <details><summary>Check the ranges and change the sample</summary>
+      <p>The revised model is a neural network that learns from each place's recent counts. A forest of trees looks for similar changes across places in past weeks. The blend averages their five forecasts, from the low end to the high end, with equal weight.</p>
+      <label>Include <select id="trial-sample"><option value="hub">Dates with CDC forecasts</option><option value="study">All scored dates</option><option value="complete">Dates with all three leads</option></select></label>
+      <div class="scroll"><table id="trial-table"></table></div>
+      <p id="stability-note" class="wide"></p>
+      <p class="note">The score penalizes errors in the middle estimate, overly wide ranges and misses outside them. Average miss counts admissions per forecast. A well calibrated 95% range should contain about 95% of outcomes. Width is measured in admissions.</p>
+    </details>
+  </div>
+  <p class="wide" id="turn-note"></p>
+  <p class="note">All periods were visible when I designed the blend. It remains an experiment. The CDC ensemble combines forecasts that teams submitted in real time. These comparisons use this project's scoring rules.</p>
+  <div class="rule"></div>
+  <h2>How the two earlier models compared</h2>
+  <div class="key" id="lane-key"></div>
+  <div id="lanes"></div>
+  <p class="note">Each gray dot is one research entry, scored relative to the CDC baseline on its available rows. Further left means a smaller error. The counts compare only forecasts that both sides made. My forecasts were made afterwards, from the file that was public on each date.</p>
+
+  <div class="pair">
+    <div>
+      <h3>Why the first model fell so far</h3>
+      <p>It leaned on the time of year and on last winter's counts. That worked in 2024 to 2025, the winter I had designed it on. In January 2026 flu admissions turned down and it kept forecasting growth. <a href="#wrong">See what went wrong</a></p>
+    </div>
+    <div>
+      <h3>What the revised model changed</h3>
+      <p>It drops both inputs and uses 12 weeks of local counts, the location and the forecast lead. It would have landed mid-field in all three periods. I chose it on the two winters. Autumn was a later check on that choice. <a href="#teams">See the full field</a></p>
+    </div>
+  </div>
+
+  <div class="rule"></div>
+  <h2>Watch a winter arrive</h2>
+  <p class="wide">White is the number of people admitted with flu, all 52 places added up. Each gray line is one group's forecast from the date you pick. Drag the slider or press play.</p>
+  <div class="controls">
+    <div class="switch" id="fan-period" role="group" aria-label="Period"></div>
+    <button id="fan-play" class="solid" type="button">Play</button>
+    <label class="slide">Forecast made <output id="fan-date"></output><input id="fan-slider" type="range" min="0" step="1"></label>
+  </div>
+  <div class="chart" id="fan"></div>
+  <p class="say" id="fan-say" aria-live="polite"></p>
+  <div class="scroll"><table id="fan-table"></table></div>
+
+  <div class="rule"></div>
+  <h2>What is in this project</h2>
+  <dl class="parts">
+    <dt>Data that knows its date</dt><dd>One CDC archive contains 109 dated snapshots. Each replay uses the release assigned to its Wednesday. Release dates alone cannot establish the exact posting time.</dd>
+    <dt>Models trained from scratch</dt><dd>A recurrent network in PyTorch and boosted trees in XGBoost. The two follow-up studies took {{fits}} neural network fits.</dd>
+    <dt>A real field to compare with</dt><dd>{{hub_rows}} forecasts in {{hub_entries}} entries by research groups, with missing forecasts accounted for separately.</dd>
+    <dt>A weekly job</dt><dd>A manual run fetches the new file, writes the forecast down before the answer exists, and scores it later. Linked checksums help detect changes to the log. <a href="#live">Live record</a></dd>
+    <dt>Tools</dt><dd>Python, PyTorch, XGBoost, pandas, SQL, pytest and GitHub Actions. This page is plain JavaScript.</dd>
+  </dl>
+</section>
+
+<section id="page-teams">
+  <h1>The full field</h1>
+  <p class="lede">How often would each model have scored lower than a research entry? Each comparison uses forecasts both made for the same place, date and lead. Entries need at least 90% coverage for the selected period and lead.</p>
+  <div class="controls">
+    <div class="switch" id="league-period" role="group" aria-label="Period"></div>
+    <label>Forecast for <select id="league-lead"><option value="0">All three weeks</option><option value="1">10 days ahead</option><option value="2">17 days ahead</option><option value="3">24 days ahead</option></select></label>
+    <label>Weigh places by <select id="league-scale"><option value="0">Admissions</option><option value="1">Log counts, less weight on big waves</option></select></label>
+  </div>
+  <div class="scroll"><table id="direct"></table></div>
+  <p class="note">The third column drops one Wednesday at a time, keeping the same eligible entries. The last column includes only entries with every forecast. This is a local comparison, separate from CDC standings.</p>
+  <h2 class="tight">A second way to compare</h2>
+  <p class="wide">Divide each entry's error by the CDC baseline error on its own rows. A score of 1 matches the baseline. When rows are missing, this ordering can differ from the head-to-head results above. This chart shows the two earlier models.</p>
+  <p class="say" id="league-say" aria-live="polite"></p>
+  <div id="league"></div>
+  <div class="rule"></div>
+  <h2>How fair is this comparison?</h2>
+  <ul class="plain">
+    <li><b>An input check.</b> The CDC baseline uses the newest public count as its middle value. It matched the count in my rebuilt files in {{view_same}} of {{view_rows}} cases.</li>
+    <li><b>Common scoring rule.</b> Each available row uses five quantiles and a common outcome. An outcome is the first count published 28 to 42 days after the week ended.</li>
+    <li><b>Different pressure.</b> The comparison uses forecasts submitted to FluSight during the season. Mine were computed later. I designed the first model on winter 2024 to 2025 and picked the revised one with both winters in view, so those positions flatter them.</li>
+    <li><b>Ranks move.</b> When I redraw the dates in blocks of four, the first model lands ahead of {{w1_first_low}} to {{w1_first_high}} of {{w1_n}} entries in the first winter and {{w2_first_low}} to {{w2_first_high}} of {{w2_n}} in the second. The revised model lands ahead of {{w1_revised_low}} to {{w1_revised_high}} and {{w2_revised_low}} to {{w2_revised_high}}. Autumn has only {{au_dates}} dates, too few for a range.</li>
+    <li><b>Entries, not groups.</b> Some groups send several entries, and the CDC makes a few itself. Those are marked and left out of the counts.</li>
+  </ul>
+  <p class="note">Forecasts by the FluSight research groups, shared under Creative Commons licenses. The repository lists every entry with its authors and license.</p>
+</section>
+
+<section id="page-map">
+  <h1>Every state, every date</h1>
+  <p class="lede">Pink means more flu admissions than the newest count on the day of the forecast. Blue means fewer. If the two maps match, the forecast had the direction right.</p>
+  <div class="controls">
+    <label>Forecast made <select id="map-date"></select></label>
+    <label>For the week <select id="map-lead"><option value="0">10 days later</option><option value="1">17 days later</option><option value="2">24 days later</option></select></label>
+    <label>Forecast by <select id="map-who"><option value="revised">Revised model</option><option value="first">First model</option><option value="cdc">CDC ensemble</option></select></label>
+  </div>
+  <p class="say" id="map-say" aria-live="polite"></p>
+  <div class="maps">
+    <figure><figcaption id="map-left"></figcaption><div id="tiles-forecast"></div></figure>
+    <figure><figcaption>What hospitals recorded</figcaption><div id="tiles-recorded"></div></figure>
+  </div>
+  <div class="scale" id="map-scale"></div>
+  <div class="rule"></div>
+  <div class="head-row"><h2 id="place-title"></h2><label>Place <select id="place"></select></label></div>
+  <div class="key" id="place-key"></div>
+  <div class="chart" id="place-fan"></div>
+  <div class="scroll"><table id="place-table"></table></div>
+</section>
+
+<section id="page-wrong">
+  <h1>The turn the models missed</h1>
+  <p class="lede">Hospitals recorded {{jan_recorded}} flu admissions in the week ending January 24, 2026. Seventeen days earlier my first model had predicted {{jan_first}}. All {{jan_n}} research entries that covered every place were too high as well, but only {{jan_worse_word}} was higher than mine.</p>
+  <p class="wide" id="wrong-mix"></p>
+  <div class="scroll"><table id="two-weeks" aria-label="Two forecasts made 17 days ahead"></table></div>
+  <p class="note">Each forecast adds up 52 local medians. The recorded column adds up admissions in the same places. This series reached its winter high on January 3. The CDC national series uses a different definition.</p>
+  <div class="chart" id="january"></div>
+  <p class="note">Forecasts made January 7 for the week ending January 24, summing 52 local medians. The latest available total that day was {{jan_flat}}.</p>
+
+  <div class="rule"></div>
+  <h2>Was it the season, or too little experience?</h2>
+  <p class="wide">The first model could see the calendar and last winter's count. It had learned from only one winter, later two. I tested both explanations separately, with the same network, the same training length and the same test dates.</p>
+  <div class="key" id="tests-key"></div>
+  <div class="chart" id="tests"></div>
+  <div class="pair">
+    <div>
+      <h3>Take the seasonal inputs away</h3>
+      <p>In winter 2025 to 2026 the error score fell from {{C0_wi25}} to {{C3_wi25}}. In the winter before, it rose from {{C0_wi24}} to {{C3_wi24}}. For equal terms the first model is trained for 20 rounds here. As published it scored {{v1_wi25}}.</p>
+    </div>
+    <div>
+      <h3>Keep them, but add one more winter</h3>
+      <p>The oldest CDC file also lists the winter of 2022 to 2023, which I had not used. With it, the same first model scored {{H0_wi25}} instead of {{C0_wi25}}. It gave up ground in the earlier winter too, {{H0_wi24}} against {{C0_wi24}}.</p>
+    </div>
+  </div>
+  <p class="wide">So the seasonal inputs were not the whole problem. The same inputs did far better in the bad winter once the network had seen one more season.</p>
+
+  <div class="rule"></div>
+  <h2>The best model on paper did not hold up</h2>
+  <p class="wide">In the second study my selection rule picked boosted trees with the extra winter. They scored {{G3_rule}} on the two winters against {{C3_rule}} for the revised model. On the autumn dates, which played no part in the choice, the trees missed by {{G3_autumn_miss}} admissions on average and the revised model by {{C3_autumn_miss}}. I kept the revised model.</p>
+  <details><summary>Model selection across the two winter studies</summary>
+    <p class="note">Error score, lower is better. The selection rule averages four winter blocks with equal weight. The autumn scores were available before I designed the blend.</p>
+    <div class="scroll"><table id="tried"></table></div>
+  </details>
+</section>
+
+<section id="page-built">
+  <h1>How it works</h1>
+  <p class="lede">The Wednesday replay uses CDC reports of hospital admissions with flu. The model reads the last 12 weeks for a place and gives a range for the weeks ending 10, 17 and 24 days later.</p>
+  <ol class="steps">
+    <li><h3>Go back to that Wednesday</h3><p>CDC counts get corrected for weeks. On December 9, 2026 Texas listed 2,441 admissions for the week ending December 5. Two weeks later the same week read 2,652. Each forecast uses the older file, never the corrected one.</p></li>
+    <li><h3>Train only on answers already known</h3><p>A training example counts only if its outcome had been published before the cutoff. The four winter tests and the autumn test each have their own cutoff and their own training run.</p></li>
+    <li><h3>Predict a range</h3><p>A recurrent network with 5,369 weights reads 12 weeks of counts, their changes and gaps, and learns something about each place. It gives five numbers: a middle value, a 50% range and a 95% range. Three training runs are averaged.</p></li>
+    <li><h3>Score the whole range</h3><p>The weighted interval score adds the distance from the middle value, the width of the ranges and a penalty for each miss. It is the score the CDC's forecasting groups are judged by, computed here on the five quantiles everyone shares.</p></li>
+    <li><h3>Write it down before the answer exists</h3><p>The weekly job stores the forecast, its inputs and a receipt, and links each log line to the one before. It refuses to fill in a missed week later.</p></li>
+  </ol>
+  <div class="rule"></div>
+  <h2>What this does not show</h2>
+  <ul class="plain">
+    <li>These are replays of past dates. The live record is separate and only counts forecasts saved before the outcome.</li>
+    <li>The revised model's ranges were too narrow at the start of both winters and too wide in autumn, when 99% of outcomes fell inside a range meant to hold 95%.</li>
+    <li>Both networks underestimated the local total for January 3. The first came closer that week. The revised model came closer on January 24.</li>
+    <li>Two winters and one autumn are a small sample. Forecast dates close together share much of the same data.</li>
+  </ul>
+  <details><summary>Words used on this page</summary>
+    <dl class="parts">
+      <dt>Entry</dt><dd>One set of weekly forecasts that a research group sends to the CDC's FluSight challenge.</dd>
+      <dt>CDC baseline</dt><dd>A simple forecast by the CDC that expects next week to look like the newest count.</dd>
+      <dt>CDC ensemble</dt><dd>The CDC's combination of the entries it receives.</dd>
+      <dt>Error score</dt><dd>The weighted interval score. It is measured in admissions, and lower is better.</dd>
+      <dt>First model</dt><dd>The published version of this project. For winter 2024 to 2025 the same inputs and network were trained for 20 rounds, and for autumn 2026 the original recipe was trained again on newer data.</dd>
+      <dt>Revised model</dt><dd>The same network without the time of year and without last year's count.</dd>
+      <dt>Experimental blend</dt><dd>Each revised quantile gets half the weight. The other half comes from trees trained on past changes, including the extra winter. The weekly job still compares the two earlier models.</dd>
+      <dt>Extra winter</dt><dd>Weeks from 2022 and 2023 taken from the oldest archived file. Their counts had already been corrected, so they are used for training only.</dd>
+    </dl>
+  </details>
+</section>
+
+<section id="page-live">
+  <h1>The live record</h1>
+  <p class="lede">Everything on the other pages is a replay. This page holds only forecasts that were saved before the outcome was published.</p>
+  <div id="live-empty">
+    <p class="say">No live forecast has been saved yet.</p>
+    <p class="wide">The weekly job needs a manual start on Wednesday, after the CDC file appears and before 11 pm in New York. It saves the approved first model as the project forecast and the revised model beside it. The first score arrives about six weeks later, when the count has settled.</p>
+  </div>
+  <div id="live-full" hidden>
+    <p class="say" id="live-say"></p>
+    <div class="head-row"><h2 id="live-title"></h2><label>Place <select id="live-place"></select></label></div>
+    <div class="key" id="live-key"></div>
+    <div class="chart" id="live-fan"></div>
+    <div class="scroll"><table id="live-now"></table></div>
+    <h2>Scores so far</h2>
+    <p class="wide" id="live-wait"></p>
+    <div class="scroll"><table id="live-pairs"></table></div>
+    <div class="scroll"><table id="live-dates"></table></div>
+    <h2>Receipts</h2>
+    <div class="scroll"><table id="live-receipts"></table></div>
+    <details><summary>The job's log</summary><div class="scroll"><table id="live-log"></table></div></details>
+  </div>
+</section>
+
+</main>
+<footer>
+  <p>Admissions and group forecasts come from the public <a href="https://github.com/cdcepi/FluSight-forecast-hub">CDC FluSight archive</a>. Newest file used: December 23, 2026. Code: <a href="https://github.com/leolaleo/ForecastLedger">github.com/leolaleo/ForecastLedger</a></p>
+  <p>An independent project by Abhirami Kathirvel. Not connected to the CDC, not medical advice, and not meant for planning hospital staff.</p>
+</footer>
+<div id="tip" role="status" hidden></div>
+<script type="application/json" id="data">/*DATA*/</script>
+<script type="application/json" id="live-data">null</script>
+<script>/*SCRIPT*/</script>
+</body>
+</html>

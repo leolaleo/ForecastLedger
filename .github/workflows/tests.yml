@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      PYTHONPATH: src
+      PYTHONPATH: src:research
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
@@ -23,4 +23,7 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - run: python -m forecastledger export-core --check
       - run: python -m forecastledger verify
-      - run: python -m pytest -q
+      - run: python -m pytest -q tests research/tests
+      - run: python research/check_release.py
+      - run: python research/check_study.py
+      - run: python research/check_headlines.py

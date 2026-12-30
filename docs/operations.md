@@ -7,12 +7,20 @@ On December 9, 2026 the CDC file listed 2,441 admissions in Texas for the week e
 1. Check the approved model and the whole record. If anything was changed, stop.
 2. Find the newest commit of the [CDC forecast hub](https://github.com/cdcepi/FluSight-forecast-hub) and check the file.
 3. Look up answers that have matured. An answer is the first count published 28 to 42 days after the target week.
-4. Forecast with the approved model and write the result, its inputs and a receipt to `records/`.
+4. Run the approved model and any active study model on the same features. Store forecasts, inputs and a receipt together.
 5. Compare the official method with the no-change rule over eight fully answered dates. Two bad windows in a row raise a warning, dated on the day the answers were known.
 6. Log every Wednesday that passed 23:00 New York time without a forecast, and why.
 7. Save, then publish the page and check that the public copy is the one just saved.
 
-The job issues forecasts. The notebook trains models and produces previews. The v1 snapshot starts with an empty live record.
+The job issues forecasts. The notebooks train models and produce previews. The record starts empty.
+
+## Second forecast
+
+- `shadow/active.json` pins the separate C3 bundle and makes December 30, 2026 its first eligible issue date. Training labels stop before December 23. This is the December model. The autumn evidence used an earlier September cutoff.
+- The weekly service validates the extra weights and records them under `arm=shadow` with their own model version. Each receipt identifies the exact bundle. Archive the old model directory if changing the pointer. Keep its files in the repository to verify prior receipts.
+- The service stops on a damaged bundle. It refuses changes to the study version for a date that was already issued. A missed date stays missed.
+- The newest weekly table shows both forecasts for each location. The paired comparison uses only released outcomes common to the two forecasts and no change. Monitoring still follows the approved model.
+- Building the dashboard cannot create a receipt. The notebooks only produce replays.
 
 ## What protects the record
 
@@ -24,9 +32,9 @@ The job issues forecasts. The notebook trains models and produces previews. The 
 
 ## Set up on GitHub
 
-1. The v1 workflow is manual. Enable GitHub Actions on your copy before running it. It can commit new records and publish the dashboard.
+1. The weekly job runs on Thursdays at 00:17 and 02:47 UTC. In New York these fall on Wednesday at 7:17 pm and 9:47 pm in winter, one hour later during daylight saving time. The first scheduled issue is December 30, 2026. GitHub can delay scheduled runs.
 2. In **Settings > Pages**, set **Source** to **GitHub Actions**.
-3. In **Actions**, run **Weekly forecast** once by hand. It publishes the page. Unless it is a release Wednesday before 23:00 in New York, it issues nothing.
+3. The dashboard publishes separately when the site changes. For a manual retry, open **Actions** and run **Weekly forecast** from main. Only an eligible Wednesday release before 11 pm Eastern can produce a new issue.
 
 GitHub sends an email when a run fails. The job also fails on purpose, after saving, when a week was missed or a warning was raised.
 
@@ -52,7 +60,8 @@ On Windows PowerShell, use `$env:PYTHONPATH = "src"` for the second line.
 
 ```
 pip install -r requirements-dev.txt
-python -m pytest
+export PYTHONPATH=src:research
+python -m pytest -q tests research/tests
 ```
 
 Four release checks need the two ZIP files that the notebook writes, one from a full run and one from a smoke run. Without them those four are skipped.

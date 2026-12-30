@@ -18,6 +18,7 @@ from .core import (CUTOFF_HOUR, HISTORY, MODELS, QCOLS, WEEK, Panel, approved_bu
                    read_ledger, resolve_latest, settle_forecasts, utc_now)
 from .page import write_page
 from .records import Records
+from . import shadow
 
 read_archive = read_archive_table
 INPUT_WEEKS = 70          # enough history to rebuild every model input from the record alone
@@ -62,11 +63,24 @@ def forecast(root, panel, origin):
     table, extra = both_arms(models, version, bundle, rows)
     run_id = f"weekly-{origin:%Y-%m-%d}-{version}"
 
-    def make_rows(issued_at):
-        return pd.concat([ledger_rows(table.loc[table.model.isin(MODELS)], run_id, "prospective", version, bundle["selected"], issued_at=issued_at),
-                          ledger_rows(extra, run_id, "prospective", version, None, arm="candidate", issued_at=issued_at)], ignore_index=True)
+    digest = shadow.active(root, origin)
+    study = shadow.table(root, rows, digest) if digest else None
 
-    return make_rows, {"run_id": run_id, "champion": bundle["selected"], "model_version": version, "fitted_before": bundle["fit_before"], "omitted": omitted}
+    def make_rows(issued_at):
+        parts = [ledger_rows(table.loc[table.model.isin(MODELS)], run_id, "prospective", version,
+                             bundle["selected"], issued_at=issued_at),
+                 ledger_rows(extra, run_id, "prospective", version, None, arm="candidate", issued_at=issued_at)]
+        if study is not None:
+            parts.append(ledger_rows(study, run_id, "prospective", digest[:12], None,
+                                     arm=shadow.ARM, issued_at=issued_at))
+        return pd.concat(parts, ignore_index=True)
+
+    meta = {"run_id": run_id, "champion": bundle["selected"], "model_version": version,
+            "fitted_before": bundle["fit_before"], "omitted": omitted}
+    if digest:
+        meta["study_manifest"] = digest
+        meta["study_rows"] = len(study)
+    return make_rows, meta
 
 
 def both_arms(models, version, bundle, rows):
@@ -124,7 +138,12 @@ def one_run(root, records, panel, note):
     with store:
         store.execute("INSERT OR IGNORE INTO runs (run_id, mode) VALUES (?, 'prospective')", (model["run_id"],))
     decide = lambda now: issue_decision("latest", origin, datetime.fromisoformat(note["received_at"]), now, False, True)
+    # An already issued day cannot gain a second model retroactively.
+    existing = next((r for r in records.receipts() if r["origin"] == day), None)
+    if existing and existing.get("study_manifest") != model.get("study_manifest"):
+        raise Blocked("The study version for this date is already fixed")
     receipt = issue_forecast(make_rows, store, origin, decide)
+    summary["study_rows"] = model.get("study_rows", 0) if receipt["status"] in ("issued", "already issued", "on record") else 0
     summary.update(status=receipt["status"], reasons=receipt["reasons"])
     if receipt["status"] == "issued":
         rows = make_rows(receipt["issued_at"])
@@ -153,6 +172,12 @@ def verify(root):
     root, records, results = Path(root), Records(root), {}
     models = root / "models"
     problems = model_problems(models)
+    try:
+        active = shadow.active(root, "2200-01-01")
+        if active:
+            shadow.bundle(root, active)
+    except (ValueError, KeyError, OSError) as exc:
+        problems.append(f"Research bundle: {exc}")
     damage = records.problems()
     results["the approved model and the record are complete and unchanged"] = not problems and not damage
     problems += damage
@@ -171,6 +196,17 @@ def verify(root):
         if not wrong:
             table, extra = both_arms(models, version, load_bundle(models / version), rows)
             fresh = pd.concat([table.loc[table.model.isin(MODELS)].assign(arm="original"), extra.assign(arm="candidate")], ignore_index=True)
+            if digest := receipt.get("study_manifest"):
+                try:
+                    study = shadow.table(root, rows, digest)
+                    archived = saved.loc[saved.arm.eq(shadow.ARM)]
+                    if (len(archived) != len(study) or len(archived) != receipt["study_rows"]
+                            or set(archived.model_version) != {digest[:12]} or archived.is_champion.astype(int).any()):
+                        raise ValueError("Shadow version or row count mismatch")
+                    fresh = pd.concat([fresh, study.assign(arm=shadow.ARM)], ignore_index=True)
+                except (KeyError, ValueError, OSError) as exc:
+                    problems.append(f"Study replay failed for {origin}: {exc}")
+                    continue
             fresh = fresh.assign(target_end=fresh.target_end.dt.strftime("%Y-%m-%d"), horizon=fresh.horizon.astype(int))
             both = saved.merge(fresh, on=["location", "horizon", "target_end", "model", "arm"], how="outer", suffixes=("", "_new"), indicator=True)
             same = both._merge.eq("both").all() and (both.input_hash == both.input_hash_new).all() and np.allclose(

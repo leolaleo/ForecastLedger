@@ -1,0 +1,12 @@
+{
+  "flstudy/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "flstudy/compare.py": "e9f782ba3804faa39e420eacd70e43fe1de59c180d6cffb1913519d031a71110",
+  "flstudy/core.py": "a49894d245ad108b00bf74a737f92a572dd76a85dca7e3771807dda5f39fbe96",
+  "flstudy/data.py": "2cd46a1ac73fe27f4a1ffdb315a511f0105bd40158f7f45841acd7341cdd3c04",
+  "flstudy/fit.py": "7d9d98d79b043d8d06350c04ecca896f1891e183ad7b6a5c68a2b5238472a73a",
+  "flstudy/freeze.py": "567636f769ab25cab0a740d5149af5d492bc81e4d424163aeaeeb150001b0019",
+  "flstudy/report.html": "b6133178b98cbd28090bb9a98b6075631dda7eb84f0838d7e6d8ed442c74729c",
+  "flstudy/report.py": "850b0d9b7a7f1c9d1b66e2800e963d824c66b23d44474e57832cda108fac7ed4",
+  "flstudy/verify.py": "9097812c682aefc0b919da3d175f1fbc8f68475537e494055e3b4f33c330b2fd",
+  "run.py": "79e35830e017f04b6868fd7aae98f3d6eebf1f0632513cb566b6ac9a424d1f37"
+}

@@ -1,0 +1,74 @@
+{
+  "mode": "full",
+  "blocks": {
+    "D1": [
+      "2024-11-20",
+      "2025-01-29"
+    ],
+    "D2": [
+      "2025-02-05",
+      "2025-04-30"
+    ],
+    "A": [
+      "2025-11-12",
+      "2026-01-28"
+    ],
+    "B": [
+      "2026-02-04",
+      "2026-05-13"
+    ]
+  },
+  "variants": [
+    "C0",
+    "C1",
+    "C2",
+    "C3",
+    "T1",
+    "T2",
+    "T3",
+    "L1",
+    "L2"
+  ],
+  "sources": {
+    "time-series.parquet": [
+      "https://raw.githubusercontent.com/cdcepi/FluSight-forecast-hub/6757d7b6ea547088133c1ee5708bcd7cc43d29d0/target-data/time-series.parquet",
+      "fef04878623e585dd971e2fc14f92af3c2bbe215b0e2b0a7d94c641b9d59d662"
+    ],
+    "replay.parquet": [
+      "https://raw.githubusercontent.com/leolaleo/ForecastLedger/5324fb7c61b24e1dc74e2913a768d1289513dff7/evaluation/replay.parquet",
+      "d20259b64b89f2c55b0bc3e89bb29de8104235a305253707a3beb6f4520cda38"
+    ]
+  },
+  "epochs": 20,
+  "seeds": [
+    17,
+    29,
+    43
+  ],
+  "batch": 128,
+  "lr": 0.001,
+  "decay": 0.0001,
+  "clip": 1.0,
+  "rules": {
+    "trigger": 0.6,
+    "weight": 0.25,
+    "min_dates": 12,
+    "min_rows": 300,
+    "max_rising_loss": 1.05,
+    "near_tie": 1.01,
+    "min_rising_dates": 3
+  },
+  "device": "cpu",
+  "python": "3.12.16",
+  "pyarrow": "18.1.0",
+  "sklearn": "1.8.0",
+  "torch": "2.16.0+cpu",
+  "pandas": "2.2.2",
+  "numpy": "2.0.2",
+  "xgboost": "3.1.2",
+  "code": {
+    "core.py": "a49894d245ad108b00bf74a737f92a572dd76a85dca7e3771807dda5f39fbe96",
+    "data.py": "2cd46a1ac73fe27f4a1ffdb315a511f0105bd40158f7f45841acd7341cdd3c04",
+    "fit.py": "7d9d98d79b043d8d06350c04ecca896f1891e183ad7b6a5c68a2b5238472a73a"
+  }
+}
