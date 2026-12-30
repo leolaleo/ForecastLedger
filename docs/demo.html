@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ForecastLedger • Winter replay</title>
+<style>
+body{background:#090b0e;color:#f4f7fa;font:17px/1.5 system-ui;margin:4vh auto;width:min(92%,1100px)}
+header,footer{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}strong{font-size:23px}span,a{color:#49dfce}
+video{width:100%;max-height:70vh;margin:22px 0;background:#000;border-radius:10px}
+p{color:#bbc2cb;max-width:70ch}button{color:white;background:#1f252e;border:0;border-radius:8px;padding:10px 16px;cursor:pointer}button:hover{background:#185153}
+</style>
+<header><strong>Forecast<span>Ledger</span> · Winter replay</strong><a href="./">Explore the dashboard ↗</a></header>
+<video controls playsinline preload="metadata" aria-label="Silent tour of the ForecastLedger dashboard" src="demo.mp4">Download the <a href="demo.mp4">video</a>.</video>
+<footer><button data-at="0">00:00 Scores</button><button data-at="10">00:10 State maps</button><button data-at="21">00:21 January misses</button><button data-at="30">00:30 Research teams</button><button data-at="35">00:35 Season replay</button></footer>
+<p>The revised model expected admissions to rise in 42 places. Only three recorded an increase. Compare the January 24 maps, then see how a lower average error can hide a larger miss on a single week.</p>
+<a href="https://github.com/leolaleo/ForecastLedger">Code and results</a>
+<script>
+const player=document.querySelector('video')
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>{player.currentTime=Number(b.dataset.at);player.play()})
+</script></html>
